@@ -2,6 +2,8 @@
 #include <future>
 #include <cmath>
 #include <random>
+#include <iostream>
+#include <thread>
 
 namespace muhamadiarov {
 
@@ -51,4 +53,24 @@ namespace muhamadiarov {
 
 }
 
-int main() {}
+int main(int argc, char* argv[]) {
+  if (argc != 3) {
+    std::cerr << "insufficient number of arguments\n";
+    return 1;
+  }
+
+  if (argv[1][0] == '-' || argv[2][0] == '-') {
+    std::cerr << "arguments must be non-negative numbers\n";
+    return 1;
+  }
+
+  std::size_t cores = std::thread::hardware_concurrency();
+  if (cores == 0) {
+    cores = 1;
+  }
+
+  double result = muhamadiarov::area(static_cast<double>(std::stoi(argv[1])), cores, std::stoull(argv[2]));
+  std::cout << result << '\n';
+
+  return 0;
+}
