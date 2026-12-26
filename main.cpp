@@ -1,13 +1,31 @@
 #include <vector>
 #include <future>
+#include <cmath>
+#include <random>
 
 namespace muhamadiarov {
 
   const std::size_t initial_seed = 1000;
 
-  bool isInside(const double x, const double y, const double r);
+  bool isInside(const double x, const double y, const double r) {
+    return std::sqrt(x * x + y * y) <= r;
+  }
   
-  std::size_t calc(const double r, const std::size_t tests, const std::size_t seed);
+  std::size_t calc(const double r, const std::size_t tests, const std::size_t seed) {
+    std::default_random_engine gen(seed);
+    std::uniform_real_distribution< double > dist_x(0.0, r);
+    std::uniform_real_distribution< double > dist_y(0.0, r);
+    std::size_t result = 0;
+    for (std::size_t i = 0; i < tests; ++i) {
+      const double x = dist_x(gen);
+      const double y = dist_y(gen);
+      if (isInside(x, y, r)) {
+        ++result;
+      }
+    }
+
+    return result;
+  }
 
   double area(const double r, const std::size_t threads, const std::size_t tests) {
     std::vector<std::future<std::size_t>> futures;
